@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { cn } from "@/lib/utils";
+import { cn, sanitizeUrl } from "@/lib/utils";
 import {
   registerGallery,
   updateGallery,
@@ -35,9 +35,14 @@ export function BlogImageGallery({
   );
   const { thumbs } = useGallery();
 
-  const allImages = mainImage
-    ? [{ image_url: mainImage, caption: undefined }, ...images]
-    : images;
+  const allImages: { image_url: string; caption?: string }[] = (
+    mainImage
+      ? [{ image_url: mainImage, caption: undefined }, ...images]
+      : images
+  ).flatMap((img) => {
+    const safeUrl = sanitizeUrl(img.image_url);
+    return safeUrl ? [{ image_url: safeUrl, caption: img.caption }] : [];
+  });
   const count = allImages.length;
 
   const handlePrev = useCallback(() => {

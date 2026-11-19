@@ -4,6 +4,7 @@ import { Metadata } from "next";
 import { PostDetail } from "@/components/blog/post-detail";
 import { siteConfig } from "@/config/site";
 import { JsonLd, articleJsonLd, breadcrumbJsonLd } from "@/components/json-ld";
+import { sanitizeUrl } from "@/lib/utils";
 
 function parseDate(dateStr: string | null): number {
   if (!dateStr) return 0;
@@ -85,15 +86,16 @@ export default async function BlogPostPage({
     ? blogCategories.find((c) => c.id === blog.category_id)
     : null;
 
+  const safeImageUrl = sanitizeUrl(blog.image_url);
   const articleSchema = articleJsonLd({
     title: getLocalized(blog, "title", "en"),
     description: getLocalized(blog, "excerpt", "en"),
     url: `${siteConfig.url}/blog/${blog.slug}`,
     author: siteConfig.name,
-    image: blog.image_url
-      ? blog.image_url.startsWith("/")
-        ? `${siteConfig.url}${blog.image_url}`
-        : blog.image_url
+    image: safeImageUrl
+      ? safeImageUrl.startsWith("/")
+        ? `${siteConfig.url}${safeImageUrl}`
+        : safeImageUrl
       : undefined,
     datePublished: blog.date,
   });

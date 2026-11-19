@@ -5,6 +5,7 @@ import { Copy, Check, Mail } from "lucide-react";
 import { useLanguage } from "@/context/language-context";
 import { useSiteData } from "@/context/site-data-context";
 import { ContactForm } from "@/components/home/contact-form";
+import { isValidEmail } from "@/lib/utils";
 
 export function ContactContent() {
   const { t, getLocalized } = useLanguage();
@@ -35,7 +36,7 @@ export function ContactContent() {
           {contactEmails.map((ce) => (
             <div key={ce.email} className="flex items-center gap-2.5">
               <a
-                href={`mailto:${ce.email}`}
+                href={isValidEmail(ce.email) ? `mailto:${ce.email}` : undefined}
                 className="flex min-w-0 flex-1 items-start gap-2.5 transition-colors duration-150 hover:text-foreground"
               >
                 <Mail className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />

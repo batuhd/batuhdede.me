@@ -4,6 +4,7 @@ import { Metadata } from "next";
 import { ProjectDetail } from "@/components/works/project-detail";
 import { siteConfig } from "@/config/site";
 import { JsonLd, softwareApplicationJsonLd, breadcrumbJsonLd } from "@/components/json-ld";
+import { sanitizeUrl } from "@/lib/utils";
 
 export const revalidate = 60;
 
@@ -75,19 +76,21 @@ export default async function ProjectDetailPage({
     ? projectCategories.find((c) => c.id === selectedProject.category_id)
     : null;
 
+  const safeLink = sanitizeUrl(selectedProject.link);
+  const safeImage = sanitizeUrl(selectedProject.image);
   const softwareSchema = softwareApplicationJsonLd({
     name: getLocalized(selectedProject, "title", "en"),
     description: getLocalized(selectedProject, "description", "en"),
-    url: selectedProject.link
-      ? selectedProject.link.startsWith("/")
-        ? `${siteConfig.url}${selectedProject.link}`
-        : selectedProject.link
+    url: safeLink
+      ? safeLink.startsWith("/")
+        ? `${siteConfig.url}${safeLink}`
+        : safeLink
       : `${siteConfig.url}/works/${selectedProject.slug}`,
     author: siteConfig.name,
-    image: selectedProject.image
-      ? selectedProject.image.startsWith("/")
-        ? `${siteConfig.url}${selectedProject.image}`
-        : selectedProject.image
+    image: safeImage
+      ? safeImage.startsWith("/")
+        ? `${siteConfig.url}${safeImage}`
+        : safeImage
       : undefined,
   });
 

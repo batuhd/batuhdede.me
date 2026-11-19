@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useLanguage } from "@/context/language-context";
 import { HttpCat } from "@/components/http-cat";
-import { cn } from "@/lib/utils";
+import { cn, sanitizeUrl } from "@/lib/utils";
 import type { ProjectWithImages, ProjectCategory } from "@/lib/data";
 
 interface WorksContentProps {
@@ -15,8 +15,9 @@ interface WorksContentProps {
 
 function resolveImage(image: string | null): string | null {
   if (!image) return null;
-  if (image.startsWith("http") || image.startsWith("/")) return image;
-  return `/${image}`;
+  const candidate =
+    image.startsWith("http") || image.startsWith("/") ? image : `/${image}`;
+  return sanitizeUrl(candidate);
 }
 
 export function WorksContent({
