@@ -97,7 +97,7 @@ export function ExperienceDetail() {
  const roles = sortRoles(exp.roles || []);
  const allRoles: RoleEntry[] = roles.length > 0
  ? sortRoles([
- {
+ ...(exp.title ? [{
  title: exp.title,
  start_date: exp.start_date,
  end_date: exp.end_date,
@@ -109,7 +109,7 @@ export function ExperienceDetail() {
  description_tr: exp.description_tr,
  description_de: exp.description_de,
  description_es: exp.description_es,
- } as RoleEntry,
+ } as RoleEntry] : []),
  ...roles,
  ])
  : [];
@@ -128,15 +128,17 @@ export function ExperienceDetail() {
  <div key={exp.id} className=" bg-muted/40 p-4 sm:p-6">
  <div className="flex items-start gap-4">
  {logo ? (
+ <div className="flex h-10 w-10 shrink-0 items-center justify-center">
  <Image
  src={logo}
  alt={exp.company}
- width={48}
- height={48}
- className="h-12 w-12 shrink-0 object-cover"
+ width={40}
+ height={40}
+ className="h-10 w-10 shrink-0 object-contain"
  />
+ </div>
  ) : (
- <div className="flex h-12 w-12 shrink-0 items-center justify-center bg-muted text-base font-bold text-foreground">
+ <div className="flex h-10 w-10 shrink-0 items-center justify-center bg-muted text-base font-bold text-foreground">
  {exp.company?.[0]?.toUpperCase()}
  </div>
  )}

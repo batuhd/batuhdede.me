@@ -132,8 +132,8 @@ export function AboutContent() {
                 className={cn(
                   "flex min-h-[60px] items-center justify-center border-b-2 px-1 text-center text-[10px] uppercase leading-tight tracking-[0.05em] transition-colors duration-150",
                   tab === index
-                    ? "border-foreground text-foreground"
-                    : "border-transparent text-muted-foreground",
+                    ? "border-foreground bg-muted/60 text-foreground"
+                    : "border-transparent text-muted-foreground hover:bg-muted/40 hover:text-foreground",
                 )}
               >
                 {t(item.key)}

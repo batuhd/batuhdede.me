@@ -424,7 +424,7 @@ export function Activities() {
  alt={act.organization}
  width={44}
  height={44}
- className="h-11 w-11 shrink-0 object-cover"
+ className="h-11 w-11 shrink-0 object-contain"
  />
  ) : (
  <div className="flex h-11 w-11 shrink-0 items-center justify-center bg-muted text-base font-bold text-foreground">
@@ -435,19 +435,6 @@ export function Activities() {
  <h3 className="text-[15px] font-bold text-foreground">
  {getLocalized(act, "organization")}
  </h3>
- {!hasRoles && getLocalized(act, "role") && (
- <p className="text-sm text-muted-foreground">
- {getLocalized(act, "role")}
- </p>
- )}
- {!hasRoles && (act.start_date || act.end_date || act.is_current) && (
- <p className="mt-0.5 text-xs text-muted-foreground">
- {formatDate(act.start_date, locale)}
- {(act.end_date || act.is_current) &&
- ` - ${formatDate(act.is_current ? "Present" : act.end_date, locale)}`}
- {actDuration ? ` · ${actDuration}` : ""}
- </p>
- )}
  </div>
  </div>
  {safeActivityLink && (
@@ -463,10 +450,10 @@ export function Activities() {
  )}
  </div>
 
- {hasRoles && (
+ {(hasRoles || getLocalized(act, "role")) && (
  <div className="mt-4 space-y-4 border-l border-border pl-5">
  {sortRolesByDate([
- {
+ ...(act.role ? [{
  title: act.role,
  start_date: act.start_date,
  end_date: act.end_date,
@@ -478,7 +465,7 @@ export function Activities() {
  description_tr: act.description_tr,
  description_de: act.description_de,
  description_es: act.description_es,
- } as RoleEntry,
+ } as RoleEntry] : []),
  ...roles,
  ]).map((role, idx) => {
  const roleDuration = calculateDuration(
@@ -511,7 +498,7 @@ export function Activities() {
  </div>
  )}
 
- {!hasRoles && act.description && (
+ {!hasRoles && !getLocalized(act, "role") && act.description && (
  <div className="mt-4 text-sm leading-relaxed text-muted-foreground">
  <ExpandableText text={getLocalized(act, "description")} />
  </div>
