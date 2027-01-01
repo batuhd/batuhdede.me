@@ -28,7 +28,7 @@ npm run dev                  # http://localhost:3000
 
 1. Supabase → **Authentication → Users** altında bir kullanıcı oluştur ve UUID'sini kopyala.
 2. **Authentication → Sign In / Providers** altında yeni üye kaydını kapat.
-3. `supabase_schema.sql` içindeki `YOUR-USER-UUID-HERE` değerlerini bu UUID ile değiştir. Gerçek UUID'yi depoya commit etme.
+3. `supabase_schema.sql` içindeki `YOUR-USER-UUID-HERE` değerini bu UUID ile değiştir. Gerçek UUID'yi depoya commit etme.
 4. Dosyanın tamamını **SQL Editor**'de çalıştır.
 
 ### Komutlar
@@ -79,8 +79,6 @@ src/
 | `section_order` | `maintenance_mode` satırı varsa bakım modu açıktır |
 
 Çevrilebilir alanların temel sütunu İngilizcedir (`title`); diğer diller `title_tr`, `title_de`, `title_es` sütunlarında durur.
-
-> Şemadaki diğer tablolar (deneyim, eğitim, sertifika, kategori…) eski tasarımdan kalmadır, hiçbir kod okumaz.
 
 ## Admin paneli
 
