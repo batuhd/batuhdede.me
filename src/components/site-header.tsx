@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
 import {
   Dribbble,
   Github,
@@ -20,9 +19,9 @@ import { userConfig } from "@/config/user";
 import { cn, sanitizeUrl } from "@/lib/utils";
 
 const NAV = [
-  { href: "/works", key: "nav.works" },
-  { href: "/blog", key: "nav.articles" },
-  { href: "/contact", key: "nav.contact" },
+  { segment: "works", key: "nav.works" },
+  { segment: "blog", key: "nav.articles" },
+  { segment: "contact", key: "nav.contact" },
 ];
 
 const ICONS: Record<string, LucideIcon> = {
@@ -41,9 +40,14 @@ const linkClass =
  * Sitenin tüm arayüzü tek blokta: her satır logonun sol ve sağ kenarına
  * hizalanır. Ana sayfada blok büyür ve ekranı ortalar.
  */
-export function SiteHeader() {
-  const pathname = usePathname();
-  const home = pathname === "/";
+export function SiteHeader({
+  home,
+  segment,
+}: {
+  home: boolean;
+  /** Açık sayfanın ilk yol parçası; menüde işaretlenir. */
+  segment: string | null;
+}) {
   const { t, getLocalized } = useLanguage();
   const { aboutMe, socialLinks } = useSiteData();
 
@@ -94,11 +98,11 @@ export function SiteHeader() {
         <nav aria-label="Main">
           <ul className="flex gap-5 sm:gap-7">
             {NAV.map((item) => {
-              const active = pathname.startsWith(item.href);
+              const active = segment === item.segment;
               return (
-                <li key={item.href}>
+                <li key={item.segment}>
                   <Link
-                    href={item.href}
+                    href={`/${item.segment}`}
                     aria-current={active ? "page" : undefined}
                     className={cn(
                       "block text-[17px] font-light leading-10",

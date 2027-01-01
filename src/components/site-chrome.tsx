@@ -1,28 +1,38 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { useSelectedLayoutSegment } from "next/navigation";
+import type { ReactNode } from "react";
+import { MaintenanceNotice } from "@/components/maintenance-notice";
 import { SiteHeader } from "@/components/site-header";
 import { SkipLink } from "@/components/skip-link";
 
-/** Public sayfaların üst bloğu + içerik sütunu. Admin kendi düzenini kullanır. */
-export function SiteChrome({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
+/**
+ * Public sayfaların üst bloğu + içerik sütunu. Admin kendi düzenini kullanır
+ * ve bakım modunda da açıktır.
+ */
+export function SiteChrome({
+  children,
+  isMaintenance,
+}: {
+  children: ReactNode;
+  isMaintenance: boolean;
+}) {
+  // usePathname değil: Vercel ana sayfayı yenilerken yolu "/index" bildiriyor.
+  // Ana sayfada segment null'dır.
+  const segment = useSelectedLayoutSegment();
+  if (segment === "admin") return children;
 
-  if (pathname?.startsWith("/admin")) {
-    return <>{children}</>;
-  }
+  const home = segment === null && !isMaintenance;
 
   return (
     <>
       <SkipLink />
-      <SiteHeader />
+      <SiteHeader home={home} segment={segment} />
       <main
         id="main-content"
-        className={
-          pathname === "/" ? undefined : "mx-auto max-w-[45rem] pb-24 pt-14"
-        }
+        className={home ? undefined : "mx-auto max-w-[45rem] pb-24 pt-14"}
       >
-        {children}
+        {isMaintenance ? <MaintenanceNotice /> : children}
       </main>
     </>
   );

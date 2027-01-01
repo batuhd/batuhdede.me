@@ -184,7 +184,7 @@ export function getLocalized(
 
 /**
  * Bakım modu açık = `section_order` içinde `maintenance_mode` satırı var.
- * Karar sunucuda verilir; istemcide verilirse içerik HTML'e sızar.
+ * Karar sunucuda verilir ki içerik ekranda bir an bile görünmesin.
  */
 export const fetchMaintenanceMode = cache(async (): Promise<boolean> => {
   const supabase = createServerClient();

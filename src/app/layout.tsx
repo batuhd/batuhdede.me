@@ -5,7 +5,6 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { LanguageProvider } from "@/context/language-context";
 import { SiteDataProvider } from "@/context/site-data-context";
-import { MaintenanceGuard } from "@/components/maintenance-guard";
 import { SiteChrome } from "@/components/site-chrome";
 import { siteConfig } from "@/config/site";
 import { fetchMaintenanceMode, fetchSiteData } from "@/lib/data";
@@ -102,11 +101,7 @@ export default async function RootLayout({
       <body className="min-h-screen" suppressHydrationWarning>
         <LanguageProvider>
           <SiteDataProvider value={siteData}>
-            <SiteChrome>
-              <MaintenanceGuard isMaintenance={isMaintenance}>
-                {children}
-              </MaintenanceGuard>
-            </SiteChrome>
+            <SiteChrome isMaintenance={isMaintenance}>{children}</SiteChrome>
           </SiteDataProvider>
         </LanguageProvider>
         <Analytics />
