@@ -17,8 +17,8 @@ export default function GlobalError({
     <html lang="en">
       <body
         style={{
-          backgroundColor: "#120b0a",
-          color: "#f5f0e6",
+          backgroundColor: "#ffffff",
+          color: "#0a0a0a",
           minHeight: "100vh",
           margin: 0,
           display: "flex",
@@ -29,6 +29,7 @@ export default function GlobalError({
         }}
       >
         <div style={{ textAlign: "center", maxWidth: 640, padding: "0 1rem" }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="https://http.cat/500.jpg"
             alt="HTTP 500 Internal Server Error"
@@ -38,15 +39,13 @@ export default function GlobalError({
               width: "100%",
               maxWidth: 448,
               height: "auto",
-              borderRadius: 16,
-              border: "1px solid #3a2a26",
-              boxShadow: "0 20px 40px rgba(0, 0, 0, 0.4)",
+              border: "1px solid #e5e5e5",
             }}
           />
-          <h1 style={{ marginTop: 32, fontSize: "2rem", fontWeight: 700 }}>
+          <h1 style={{ marginTop: 32, fontSize: "2rem", fontWeight: 300 }}>
             Something went wrong
           </h1>
-          <p style={{ marginTop: 12, color: "#c8bcb0" }}>
+          <p style={{ marginTop: 12, color: "#666666" }}>
             An unexpected error occurred. Please try again.
           </p>
           <button
@@ -55,10 +54,9 @@ export default function GlobalError({
             style={{
               marginTop: 32,
               padding: "10px 20px",
-              borderRadius: 9999,
-              border: "1px solid #dacc96",
+              border: "1px solid #e5e5e5",
               background: "transparent",
-              color: "#dacc96",
+              color: "#0a0a0a",
               fontSize: "0.875rem",
               fontWeight: 500,
               cursor: "pointer",

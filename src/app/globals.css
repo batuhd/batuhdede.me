@@ -1,86 +1,30 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:is(.dark *));
-
 :root {
+  color-scheme: light;
   --background: 0 0% 100%;
   --foreground: 0 0% 4%;
   --card: 0 0% 100%;
-  --card-foreground: 0 0% 4%;
-  --popover: 0 0% 100%;
-  --popover-foreground: 0 0% 4%;
   --primary: 0 0% 4%;
   --primary-foreground: 0 0% 100%;
-  --secondary: 0 0% 96%;
-  --secondary-foreground: 0 0% 4%;
   --muted: 0 0% 96%;
   --muted-foreground: 0 0% 40%;
-  --accent: 0 0% 96%;
-  --accent-foreground: 0 0% 4%;
   --destructive: 0 72% 51%;
-  --destructive-foreground: 0 0% 100%;
   --border: 0 0% 90%;
-  --input: 0 0% 90%;
   --ring: 0 0% 4%;
-  --radius: 0px;
-  --brand: #bf8b67;
-}
-
-.dark {
-  --background: 0 0% 4%;
-  --foreground: 0 0% 96%;
-  --card: 0 0% 7%;
-  --card-foreground: 0 0% 96%;
-  --popover: 0 0% 8%;
-  --popover-foreground: 0 0% 96%;
-  --primary: 0 0% 96%;
-  --primary-foreground: 0 0% 4%;
-  --secondary: 0 0% 12%;
-  --secondary-foreground: 0 0% 96%;
-  --muted: 0 0% 12%;
-  --muted-foreground: 0 0% 60%;
-  --accent: 0 0% 12%;
-  --accent-foreground: 0 0% 96%;
-  --destructive: 0 62% 40%;
-  --destructive-foreground: 0 0% 96%;
-  --border: 0 0% 16%;
-  --input: 0 0% 16%;
-  --ring: 0 0% 90%;
-  --brand: #dacc96;
 }
 
 @theme inline {
   --color-background: hsl(var(--background));
   --color-foreground: hsl(var(--foreground));
   --color-card: hsl(var(--card));
-  --color-card-foreground: hsl(var(--card-foreground));
-  --color-popover: hsl(var(--popover));
-  --color-popover-foreground: hsl(var(--popover-foreground));
   --color-primary: hsl(var(--primary));
   --color-primary-foreground: hsl(var(--primary-foreground));
-  --color-secondary: hsl(var(--secondary));
-  --color-secondary-foreground: hsl(var(--secondary-foreground));
   --color-muted: hsl(var(--muted));
   --color-muted-foreground: hsl(var(--muted-foreground));
-  --color-accent: hsl(var(--accent));
-  --color-accent-foreground: hsl(var(--accent-foreground));
   --color-destructive: hsl(var(--destructive));
-  --color-destructive-foreground: hsl(var(--destructive-foreground));
   --color-border: hsl(var(--border));
-  --color-input: hsl(var(--input));
   --color-ring: hsl(var(--ring));
-  --color-brand: var(--brand);
-  --color-maroon: #632626;
-  --color-brick: #9d5353;
-  --color-cream: #dacc96;
-  --radius-xs: 0px;
-  --radius-sm: 0px;
-  --radius-md: 0px;
-  --radius-lg: 0px;
-  --radius-xl: 0px;
-  --radius-2xl: 0px;
-  --radius-3xl: 0px;
-  --radius-4xl: 0px;
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -103,13 +47,8 @@ body {
   width: 6px;
 }
 
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
 ::-webkit-scrollbar-thumb {
   background: hsl(var(--muted-foreground) / 0.3);
-  border-radius: 0;
 }
 
 ::-webkit-scrollbar-thumb:hover {
@@ -121,23 +60,7 @@ body {
   color: hsl(var(--primary-foreground));
 }
 
-.transition-theme {
-  transition:
-    color 0.2s ease,
-    background-color 0.2s ease,
-    border-color 0.2s ease;
-}
-
-.github-graph-scroll::-webkit-scrollbar {
-  height: 0;
-  display: none;
-}
-
-.github-graph-scroll {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-
+/* iOS, 16px'ten küçük alanlara odaklanınca sayfayı yakınlaştırır */
 @media (max-width: 640px) {
   input,
   textarea,
@@ -146,67 +69,20 @@ body {
   }
 }
 
-/* Marquee animations for certifications */
-@keyframes marquee-left {
-  0% {
-    transform: translateX(0);
+/* Ana sayfa logosu: çubuklar soldan sağa tek tek belirir */
+@keyframes scan {
+  from {
+    clip-path: inset(0 100% 0 0);
   }
 
-  100% {
-    transform: translateX(-50%);
-  }
-}
-
-@keyframes marquee-right {
-  0% {
-    transform: translateX(-50%);
-  }
-
-  100% {
-    transform: translateX(0);
+  to {
+    clip-path: inset(0);
   }
 }
 
-.animate-marquee-left {
-  animation: marquee-left 220s linear infinite;
-}
+/* Markdown içeriği */
 
-.animate-marquee-right {
-  animation: marquee-right 220s linear infinite;
-}
-
-.animate-marquee-left:hover,
-.animate-marquee-right:hover {
-  animation-play-state: paused;
-}
-
-/* ============================================
-   MARKDOWN & PROSE STYLES
-   ============================================ */
-
-/* Custom Prose Styles */
-.prose {
-  --tw-prose-body: hsl(var(--foreground));
-  --tw-prose-headings: hsl(var(--foreground));
-  --tw-prose-lead: hsl(var(--muted-foreground));
-  --tw-prose-links: hsl(var(--primary));
-  --tw-prose-bold: hsl(var(--foreground));
-  --tw-prose-counters: hsl(var(--muted-foreground));
-  --tw-prose-bullets: hsl(var(--muted-foreground));
-  --tw-prose-hr: hsl(var(--border));
-  --tw-prose-quotes: hsl(var(--muted-foreground));
-  --tw-prose-quote-borders: hsl(var(--border));
-  --tw-prose-captions: hsl(var(--muted-foreground));
-  --tw-prose-kbd: hsl(var(--foreground));
-  --tw-prose-kbd-shadows: hsl(var(--border));
-  --tw-prose-code: hsl(var(--foreground));
-  --tw-prose-pre-code: hsl(var(--foreground));
-  --tw-prose-pre-bg: hsl(var(--muted));
-  --tw-prose-th-borders: hsl(var(--border));
-  --tw-prose-td-borders: hsl(var(--border));
-}
-
-.prose :where(h1):not(:where([class~="not-prose"] *)) {
+.prose :where(h1) {
   font-size: 1.875rem;
   font-weight: 700;
   margin-top: 2rem;
@@ -214,7 +90,7 @@ body {
   line-height: 1.2;
 }
 
-.prose :where(h2):not(:where([class~="not-prose"] *)) {
+.prose :where(h2) {
   font-size: 1.5rem;
   font-weight: 600;
   margin-top: 1.75rem;
@@ -222,7 +98,7 @@ body {
   line-height: 1.3;
 }
 
-.prose :where(h3):not(:where([class~="not-prose"] *)) {
+.prose :where(h3) {
   font-size: 1.25rem;
   font-weight: 600;
   margin-top: 1.5rem;
@@ -230,44 +106,56 @@ body {
   line-height: 1.4;
 }
 
-.prose :where(h4):not(:where([class~="not-prose"] *)) {
+.prose :where(h4) {
   font-size: 1.125rem;
   font-weight: 600;
   margin-top: 1.25rem;
   margin-bottom: 0.5rem;
 }
 
-.prose :where(p):not(:where([class~="not-prose"] *)) {
+.prose :where(h5, h6) {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.prose :where(h6) {
+  font-size: 0.875rem;
+}
+
+.prose :where(p) {
   margin-top: 1rem;
   margin-bottom: 1rem;
   line-height: 1.75;
 }
 
-.prose :where(ul):not(:where([class~="not-prose"] *)) {
+.prose :where(ul) {
   list-style-type: disc;
   margin-top: 1rem;
   margin-bottom: 1rem;
   padding-left: 1.5rem;
 }
 
-.prose :where(ol):not(:where([class~="not-prose"] *)) {
+.prose :where(ol) {
   list-style-type: decimal;
   margin-top: 1rem;
   margin-bottom: 1rem;
   padding-left: 1.5rem;
 }
 
-.prose :where(li):not(:where([class~="not-prose"] *)) {
+.prose :where(li) {
   margin-top: 0.25rem;
   margin-bottom: 0.25rem;
+  line-height: 1.75rem;
 }
 
-.prose :where(ul ul, ul ol, ol ul, ol ol):not(:where([class~="not-prose"] *)) {
+.prose :where(ul ul, ul ol, ol ul, ol ol) {
   margin-top: 0.5rem;
   margin-bottom: 0.5rem;
 }
 
-.prose :where(blockquote):not(:where([class~="not-prose"] *)) {
+.prose :where(blockquote) {
   border-left: 4px solid hsl(var(--border));
   padding-left: 1rem;
   font-style: italic;
@@ -275,114 +163,94 @@ body {
   margin: 1.5rem 0;
 }
 
-.prose :where(hr):not(:where([class~="not-prose"] *)) {
+.prose :where(hr) {
   border: 0;
   border-top: 1px solid hsl(var(--border));
   margin: 2rem 0;
 }
 
-.prose :where(a):not(:where([class~="not-prose"] *)) {
+.prose :where(a) {
   color: hsl(var(--primary));
   text-decoration: underline;
   text-underline-offset: 2px;
   transition: opacity 0.2s;
 }
 
-.prose :where(a):not(:where([class~="not-prose"] *)):hover {
+.prose :where(a):hover {
   opacity: 0.8;
 }
 
-.prose :where(strong):not(:where([class~="not-prose"] *)) {
+.prose :where(strong) {
   font-weight: 700;
   color: hsl(var(--foreground));
 }
 
-.prose :where(em):not(:where([class~="not-prose"] *)) {
-  font-style: italic;
+.prose :where(del) {
+  color: hsl(var(--muted-foreground));
 }
 
-.prose :where(code):not(:where([class~="not-prose"] *)) {
+.prose :where(code) {
   background: hsl(var(--muted));
-  padding: 0.2rem 0.4rem;
-  border-radius: 0;
+  padding: 0.2em 0.4em;
   font-family: var(--font-mono), ui-monospace, monospace;
   font-size: 0.875em;
-  color: hsl(var(--foreground));
 }
 
-.prose :where(pre):not(:where([class~="not-prose"] *)) {
-  background: hsl(var(--muted));
-  border-radius: 0;
-  padding: 1rem;
-  overflow-x: auto;
-  margin: 1.5rem 0;
-}
-
-.prose :where(pre code):not(:where([class~="not-prose"] *)) {
-  background: transparent;
-  padding: 0;
-  border-radius: 0;
-  font-size: 0.875em;
-  color: inherit;
-}
-
-.prose :where(table):not(:where([class~="not-prose"] *)) {
+.prose :where(table) {
   width: 100%;
   border-collapse: collapse;
   margin: 1.5rem 0;
   font-size: 0.875rem;
+  line-height: calc(1.25 / 0.875);
 }
 
-.prose :where(th):not(:where([class~="not-prose"] *)) {
+.prose :where(thead) {
+  border-bottom: 2px solid hsl(var(--border));
+}
+
+.prose :where(tr) {
+  border-bottom: 1px solid hsl(var(--border));
+}
+
+.prose :where(tr:last-child) {
+  border-width: 0;
+}
+
+.prose :where(th) {
   border-bottom: 2px solid hsl(var(--border));
   padding: 0.75rem;
   text-align: left;
   font-weight: 600;
 }
 
-.prose :where(td):not(:where([class~="not-prose"] *)) {
+.prose :where(td) {
   border-bottom: 1px solid hsl(var(--border));
   padding: 0.75rem;
 }
 
-.prose :where(tr:last-child td):not(:where([class~="not-prose"] *)) {
+.prose :where(tr:last-child td) {
   border-bottom: 0;
 }
 
-.prose :where(img):not(:where([class~="not-prose"] *)) {
-  border-radius: 0;
+.prose :where(img) {
   margin: 1.5rem 0;
   max-width: 100%;
   height: auto;
 }
 
-.prose :where(figure):not(:where([class~="not-prose"] *)) {
+.prose :where(figure) {
   margin: 1.5rem 0;
 }
 
-.prose :where(figcaption):not(:where([class~="not-prose"] *)) {
+.prose :where(figcaption) {
   text-align: center;
   font-size: 0.875rem;
   color: hsl(var(--muted-foreground));
   margin-top: 0.5rem;
 }
 
-/* Dark mode prose adjustments */
-.dark .prose :where(code):not(:where([class~="not-prose"] *)) {
-  background: hsl(var(--secondary));
-}
-
-.dark .prose :where(pre):not(:where([class~="not-prose"] *)) {
-  background: hsl(var(--secondary));
-}
-
-/* ============================================
-   SYNTAX HIGHLIGHTING (PRISM)
-   ============================================ */
-
-/* PrismJS Theme - Custom Dark */
-code[class*="language-"],
-pre[class*="language-"] {
+/* Kod blokları: renkleri vscDarkPlus teması satır içi verir */
+.prose code[class*="language-"] {
   color: #e2e8f0;
   background: none;
   font-family:
@@ -399,99 +267,13 @@ pre[class*="language-"] {
   hyphens: none;
 }
 
-pre[class*="language-"] {
-  padding: 1rem;
-  margin: 0;
-  overflow: auto;
-  border-radius: 0;
-  background: #1e1e2e;
-}
-
-:not(pre) > code[class*="language-"] {
-  padding: 0.2em 0.4em;
-  border-radius: 0;
-  background: hsl(var(--muted));
-  color: hsl(var(--foreground));
-}
-
-/* Token Colors */
-.token.comment,
-.token.prolog,
-.token.doctype,
-.token.cdata {
-  color: #6c7086;
-}
-
-.token.punctuation {
-  color: #9399b2;
-}
-
-.token.namespace {
-  opacity: 0.7;
-}
-
-.token.property,
-.token.tag,
-.token.boolean,
-.token.number,
-.token.constant,
-.token.symbol,
-.token.deleted {
-  color: #f38ba8;
-}
-
-.token.selector,
-.token.attr-name,
-.token.string,
-.token.char,
-.token.builtin,
-.token.inserted {
-  color: #a6e3a1;
-}
-
-.token.operator,
-.token.entity,
-.token.url,
-.language-css .token.string,
-.style .token.string {
-  color: #89dceb;
-}
-
-.token.atrule,
-.token.attr-value,
-.token.keyword {
-  color: #cba6f7;
-}
-
-.token.function,
-.token.class-name {
-  color: #89b4fa;
-}
-
-.token.regex,
-.token.important,
-.token.variable {
-  color: #f9e2af;
-}
-
-.token.important,
 .token.bold {
   font-weight: bold;
 }
 
-.token.italic {
-  font-style: italic;
-}
-
-.token.entity {
-  cursor: help;
-}
-
-/* Code Block Container */
 .code-block-wrapper {
   position: relative;
   margin: 1.5rem 0;
-  border-radius: 0;
   overflow: hidden;
   background: #1e1e2e;
 }
@@ -522,7 +304,6 @@ pre[class*="language-"] {
   color: #cdd6f4;
   background: #313244;
   border: none;
-  border-radius: 0;
   cursor: pointer;
   transition: all 0.2s;
 }
@@ -543,231 +324,7 @@ pre[class*="language-"] {
   overflow-x: auto;
 }
 
-/* Line Numbers */
-.line-number {
-  display: inline-block;
-  width: 2rem;
-  margin-right: 1rem;
-  text-align: right;
-  color: #6c7086;
-  user-select: none;
-}
-
-/* Inline code */
-.inline-code {
-  background: hsl(var(--muted));
-  padding: 0.2em 0.4em;
-  border-radius: 0;
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.875em;
-  color: hsl(var(--foreground));
-}
-
-.dark .inline-code {
-  background: hsl(var(--secondary));
-}
-
-/* ============================================
-   MARKDOWN EDITOR STYLES
-   ============================================ */
-
-.markdown-editor-container {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.markdown-editor-split {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1rem;
-  min-height: 400px;
-}
-
-@media (max-width: 768px) {
-  .markdown-editor-split {
-    grid-template-columns: 1fr;
-    grid-template-rows: 1fr 1fr;
-  }
-}
-
-.markdown-editor-textarea {
-  width: 100%;
-  min-height: 300px;
-  padding: 1rem;
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.875rem;
-  line-height: 1.6;
-  background: hsl(var(--background));
-  border: 1px solid hsl(var(--border));
-  border-radius: 0;
-  resize: vertical;
-  outline: none;
-  transition: border-color 0.2s;
-}
-
-.markdown-editor-textarea:focus {
-  border-color: hsl(var(--primary));
-}
-
-.markdown-editor-preview {
-  padding: 1rem;
-  background: hsl(var(--card));
-  border: 1px solid hsl(var(--border));
-  border-radius: 0;
-  overflow-y: auto;
-  max-height: 500px;
-}
-
-.markdown-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-  padding: 0.5rem;
-  background: hsl(var(--muted));
-  border: 1px solid hsl(var(--border));
-  border-radius: 0;
-}
-
-.markdown-toolbar-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  padding: 0;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: hsl(var(--foreground));
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: 0;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-@media (max-width: 640px) {
-  .markdown-toolbar-button {
-    width: 2.5rem;
-    height: 2.5rem;
-  }
-}
-
-.markdown-toolbar-button:hover {
-  background: hsl(var(--background));
-  border-color: hsl(var(--border));
-}
-
-.markdown-toolbar-button.active {
-  background: hsl(var(--primary));
-  color: hsl(var(--primary-foreground));
-}
-
-.markdown-toolbar-divider {
-  width: 1px;
-  height: 1.5rem;
-  margin: 0.25rem 0.5rem;
-  background: hsl(var(--border));
-}
-
-.markdown-toolbar-select {
-  padding: 0.25rem 0.5rem;
-  font-size: 0.75rem;
-  background: hsl(var(--background));
-  border: 1px solid hsl(var(--border));
-  border-radius: 0;
-  cursor: pointer;
-}
-
-/* Editor Tabs */
-.editor-tabs {
-  display: flex;
-  gap: 0.25rem;
-  padding: 0.25rem;
-  background: hsl(var(--muted));
-  border-radius: 0;
-  margin-bottom: 0.5rem;
-}
-
-.editor-tab {
-  padding: 0.5rem 1rem;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: hsl(var(--muted-foreground));
-  background: transparent;
-  border: none;
-  border-radius: 0;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.editor-tab:hover {
-  color: hsl(var(--foreground));
-}
-
-.editor-tab.active {
-  color: hsl(var(--foreground));
-  background: hsl(var(--background));
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-}
-
-/* Help Modal Styles */
-.markdown-help-content {
-  font-size: 0.875rem;
-}
-
-.markdown-help-content pre {
-  background: hsl(var(--muted));
-  padding: 0.75rem;
-  border-radius: 0;
-  font-family: var(--font-mono), monospace;
-  font-size: 0.75rem;
-  overflow-x: auto;
-}
-
-.markdown-help-content code {
-  background: hsl(var(--muted));
-  padding: 0.2em 0.4em;
-  border-radius: 0;
-  font-family: var(--font-mono), monospace;
-  font-size: 0.8em;
-}
-
-/* Focus styles */
-.markdown-editor-textarea:focus-visible {
-  outline: 2px solid hsl(var(--ring));
-  outline-offset: 2px;
-}
-
-/* Placeholder text */
-.markdown-editor-textarea::placeholder {
-  color: hsl(var(--muted-foreground));
-}
-
-/* Scrollbar for editor */
-.markdown-editor-textarea::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-.markdown-editor-textarea::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.markdown-editor-textarea::-webkit-scrollbar-thumb {
-  background: hsl(var(--muted-foreground) / 0.3);
-  border-radius: 0;
-}
-
-.markdown-editor-textarea::-webkit-scrollbar-thumb:hover {
-  background: hsl(var(--muted-foreground) / 0.5);
-}
-
-/* ============================================
-   ACCESSIBILITY
-   ============================================ */
-
-/* Respect reduced motion preference */
+/* Erişilebilirlik */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -779,14 +336,7 @@ pre[class*="language-"] {
   }
 }
 
-/* Focus visible styles for keyboard navigation */
 :focus-visible {
   outline: 2px solid hsl(var(--ring));
   outline-offset: 2px;
-}
-
-/* Ensure focused/anchor elements are not obscured by sticky top nav */
-:target,
-:focus {
-  scroll-margin-top: 80px;
 }

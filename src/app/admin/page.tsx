@@ -1,123 +1,111 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2 } from "lucide-react";
-import { AdminErrorProvider } from "@/context/admin-error-context";
-import type { User } from "@supabase/supabase-js";
-import { AdminToaster } from "@/components/admin/lib/notifications";
-import { Shell } from "@/components/admin/components/shell";
-import { Dashboard } from "@/components/admin/components/dashboard";
-import { Settings } from "@/components/admin/components/settings";
-import { EntityManager } from "@/components/admin/components/entity-manager";
-import { SECTION_MAP, type AdminView } from "@/components/admin/sections";
-
-const VALID_VIEWS: readonly string[] = [
-  "dashboard",
-  "settings",
-  ...Object.keys(SECTION_MAP),
-];
-
-function readHashView(): AdminView {
-  if (typeof window === "undefined") return "dashboard";
-  const raw = window.location.hash.replace(/^#\/?/, "");
-  return VALID_VIEWS.includes(raw) ? (raw as AdminView) : "dashboard";
-}
+import Link from "next/link";
+import { Toaster } from "sonner";
+import { linkClass } from "@/components/admin/editor";
+import { SectionView } from "@/components/admin/section-view";
+import { SECTIONS } from "@/components/admin/sections";
+import { cn } from "@/lib/utils";
 
 export default function AdminPage() {
   const router = useRouter();
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [view, setView] = useState<AdminView>(() => readHashView());
+  const [ready, setReady] = useState(false);
+  const [active, setActive] = useState(SECTIONS[0].id);
+  const dirty = useRef(false);
 
+  // Yalnızca UX: gerçek yetki kontrolü middleware, /api/admin ve RLS'tedir.
   useEffect(() => {
-    // Oturum cookie'si httpOnly; durum sunucudan sorgulanır.
-    // (Bu kontrol yalnızca UX amaçlı — gerçek yetki kontrolü middleware
-    //  getUser() ve RLS policy'lerindedir.)
-    let cancelled = false;
-
-    const check = async () => {
-      try {
-        const res = await fetch("/api/admin");
-        if (res.status === 401) {
-          if (!cancelled) router.push("/admin/login");
+    void fetch("/api/admin")
+      .then((res) => res.ok)
+      .catch(() => false)
+      .then((ok) => {
+        if (!ok) {
+          router.replace("/admin/login");
           return;
         }
-        if (!res.ok) {
-          if (!cancelled) router.push("/admin/login");
-          return;
-        }
-        const body = (await res.json()) as {
-          user?: { id: string; email: string | null };
-        };
-        if (cancelled) return;
-        if (!body.user) {
-          router.push("/admin/login");
-          return;
-        }
-        setUser(body.user as unknown as User);
-      } catch {
-        if (!cancelled) router.push("/admin/login");
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    };
-
-    void check();
-    return () => {
-      cancelled = true;
-    };
+        // Yenilemede aynı bölümde kal.
+        const hash = window.location.hash.slice(1);
+        if (SECTIONS.some((section) => section.id === hash)) setActive(hash);
+        setReady(true);
+      });
   }, [router]);
 
-  // Hash tabanlı görünüm routing'i (geri/ileri tuşları çalışır).
   useEffect(() => {
-    const onHashChange = () => setView(readHashView());
-    window.addEventListener("hashchange", onHashChange);
-    // İlk yüklemede hash'ten görünümü zorunlu oku (SSR/hidrasyon güvencesi).
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setView(readHashView());
-    return () => window.removeEventListener("hashchange", onHashChange);
+    const warn = (event: BeforeUnloadEvent) => {
+      if (dirty.current) event.preventDefault();
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
   }, []);
 
-  const navigate = useCallback((next: AdminView) => {
-    window.location.hash = `/${next}`;
-    setView(next);
+  const onDirty = useCallback((value: boolean) => {
+    dirty.current = value;
   }, []);
 
-  const handleSignOut = useCallback(async () => {
-    try {
-      await fetch("/api/auth/logout", { method: "POST" });
-    } catch {
-      // çıkış her koşulda tamamlanır
-    }
-    router.push("/admin/login");
-  }, [router]);
+  const canLeave = useCallback(() => {
+    if (dirty.current && !confirm("Kaydedilmemiş değişiklikler silinsin mi?"))
+      return false;
+    dirty.current = false;
+    return true;
+  }, []);
 
-  if (loading) {
-    return (
-      <div className="dark flex min-h-screen items-center justify-center bg-zinc-950">
-        <div className="flex flex-col items-center gap-3">
-          <Loader2 className="h-7 w-7 animate-spin text-violet-400" />
-          <p className="text-sm text-zinc-400">Oturum doğrulanıyor...</p>
-        </div>
-      </div>
-    );
-  }
+  const open = (id: string) => {
+    if (id === active || !canLeave()) return;
+    window.history.replaceState(null, "", `#${id}`);
+    setActive(id);
+  };
 
-  // Oturum doğrulanmadan panel iskeletini render etme.
-  if (!user) return null;
+  const signOut = async () => {
+    if (!canLeave()) return;
+    await fetch("/api/auth/logout", { method: "POST" }).catch(() => null);
+    router.replace("/admin/login");
+  };
 
-  const section =
-    view === "dashboard" || view === "settings" ? null : SECTION_MAP[view as keyof typeof SECTION_MAP];
+  if (!ready) return null;
+
+  const section = SECTIONS.find((item) => item.id === active) ?? SECTIONS[0];
 
   return (
-    <AdminErrorProvider>
-      <Shell active={view} onNavigate={navigate} userEmail={user?.email} onSignOut={handleSignOut}>
-        {view === "dashboard" && <Dashboard onNavigate={navigate} />}
-        {view === "settings" && <Settings />}
-        {section && <EntityManager key={view} config={section} />}
-      </Shell>
-      <AdminToaster />
-    </AdminErrorProvider>
+    <div className="mx-auto max-w-[45rem] px-4 pb-24 pt-10">
+      <header className="mb-12 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-4 text-[15px]">
+        <nav aria-label="Admin" className="flex flex-wrap gap-x-5 gap-y-2">
+          {SECTIONS.map(({ id, label }) => (
+            <button
+              key={id}
+              type="button"
+              aria-current={id === active ? "page" : undefined}
+              onClick={() => open(id)}
+              className={cn(linkClass, id === active && "text-foreground")}
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
+        <div className="flex gap-5">
+          <Link href="/" target="_blank" className={linkClass}>
+            Siteyi aç
+          </Link>
+          <button
+            type="button"
+            onClick={() => void signOut()}
+            className={linkClass}
+          >
+            Çıkış
+          </button>
+        </div>
+      </header>
+      <main>
+        <h1 className="sr-only">{section.label}</h1>
+        <SectionView
+          key={section.id}
+          section={section}
+          onDirty={onDirty}
+          canLeave={canLeave}
+        />
+      </main>
+      <Toaster theme="light" position="bottom-right" />
+    </div>
   );
 }

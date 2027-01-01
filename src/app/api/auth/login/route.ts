@@ -5,8 +5,11 @@ import { z } from "zod";
 
 // Input validation schema
 const loginSchema = z.object({
-  email: z.string().email("Invalid email format").max(255, "Email too long"),
-  password: z.string().min(8, "Password must be at least 8 characters").max(128, "Password too long"),
+  email: z.string().email("Geçersiz e-posta").max(255, "E-posta çok uzun"),
+  password: z
+    .string()
+    .min(8, "Şifre en az 8 karakter olmalı")
+    .max(128, "Şifre çok uzun"),
   captchaToken: z.string().optional(),
 });
 
@@ -26,18 +29,14 @@ const MAX_ATTEMPTS = 5;
 const EMAIL_MAX_ATTEMPTS = 10;
 const WINDOW_MS = 15 * 60 * 1000; // 15 minutes
 const LOCKOUT_MS = 30 * 60 * 1000; // 30 minute lockout after max failures
-// Asiri istek sayisiyla bellek sisletmesini onlemek icin Map boyut tavani.
+// Aşırı istekle bellek şişmesin diye Map boyut tavanı.
 const MAX_TRACKED_KEYS = 10_000;
-// Zod dogrulamasi calistiktAN SONRA body'nin tamami bellege aliniyor;
-// buyuk gövdeleri daha okumadan reddet.
+// Gövdenin tamamı belleğe alınır; büyük olanları okumadan reddet.
 const MAX_BODY_BYTES = 4 * 1024;
 
 function getClientIP(headersList: Headers): string {
-  // Yalnizca platformun guvendigi kaynaklar. `x-forwarded-for` istemci
-  // tarafindan serbestce gonderilebilir; Vercel edge onu eziyor ama
-  // baska bir host'ta (self-hosted, reverse proxy arkasinda) guvenilmez.
-  // x-forwarded-for sayilmadigi icin saldirgan her denemede yeni kova
-  // acarak IP limitini atlatabiliyordu.
+  // Yalnızca platformun yazdığı başlıklar. `x-forwarded-for` istemciden
+  // serbestçe gönderilebildiği için IP limitini atlatmaya yarar.
   return (
     headersList.get("x-vercel-forwarded-for")?.split(",")[0]?.trim() ||
     headersList.get("x-real-ip")?.split(",")[0]?.trim() ||
@@ -58,8 +57,13 @@ function cleanupOldEntries() {
     }
   }
 
-  // Boyut tavanini asan durumda en eski girisleri at (Map sirali).
-  const evict = (map: Map<string, { count: number; firstAttempt: number; lockedUntil: number }>) => {
+  // Tavan aşılırsa en eski girişleri at (Map sıralıdır).
+  const evict = (
+    map: Map<
+      string,
+      { count: number; firstAttempt: number; lockedUntil: number }
+    >,
+  ) => {
     if (map.size <= MAX_TRACKED_KEYS) return;
     const excess = map.size - MAX_TRACKED_KEYS;
     let removed = 0;
@@ -88,11 +92,11 @@ export async function POST(request: Request) {
       const remainingSeconds = Math.ceil((record.lockedUntil - now) / 1000);
       return NextResponse.json(
         {
-          error: "Too many failed attempts. Try again later.",
+          error: "Çok fazla hatalı deneme. Daha sonra tekrar dene.",
           locked: true,
           remainingSeconds,
         },
-        { status: 429 }
+        { status: 429 },
       );
     }
 
@@ -106,39 +110,26 @@ export async function POST(request: Request) {
   let validatedData: LoginInput;
 
   try {
-    // Body limitini okumadan Once kontrol et.
     const contentLength = Number(request.headers.get("content-length") ?? "0");
     if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
-      return NextResponse.json(
-        { error: "Payload too large." },
-        { status: 413 }
-      );
+      return NextResponse.json({ error: "İstek çok büyük." }, { status: 413 });
     }
 
     const body = await request.text();
     if (body.length > MAX_BODY_BYTES) {
-      return NextResponse.json(
-        { error: "Payload too large." },
-        { status: 413 }
-      );
+      return NextResponse.json({ error: "İstek çok büyük." }, { status: 413 });
     }
 
     const result = loginSchema.safeParse(JSON.parse(body));
 
     if (!result.success) {
-      const errors = result.error.errors.map(e => e.message).join(", ");
-      return NextResponse.json(
-        { error: `Validation failed: ${errors}` },
-        { status: 400 }
-      );
+      const errors = result.error.errors.map((e) => e.message).join(", ");
+      return NextResponse.json({ error: errors }, { status: 400 });
     }
 
     validatedData = result.data;
   } catch {
-    return NextResponse.json(
-      { error: "Invalid request body." },
-      { status: 400 }
-    );
+    return NextResponse.json({ error: "Geçersiz istek." }, { status: 400 });
   }
 
   const { email, password, captchaToken } = validatedData;
@@ -150,18 +141,23 @@ export async function POST(request: Request) {
     const now = Date.now();
 
     if (now < emailRecord.lockedUntil) {
-      const remainingSeconds = Math.ceil((emailRecord.lockedUntil - now) / 1000);
+      const remainingSeconds = Math.ceil(
+        (emailRecord.lockedUntil - now) / 1000,
+      );
       return NextResponse.json(
         {
-          error: "Too many failed attempts. Try again later.",
+          error: "Çok fazla hatalı deneme. Daha sonra tekrar dene.",
           locked: true,
           remainingSeconds,
         },
-        { status: 429 }
+        { status: 429 },
       );
     }
 
-    if (now - emailRecord.firstAttempt > WINDOW_MS && now > emailRecord.lockedUntil) {
+    if (
+      now - emailRecord.firstAttempt > WINDOW_MS &&
+      now > emailRecord.lockedUntil
+    ) {
       emailAttempts.delete(normalizedEmail);
     }
   }
@@ -171,8 +167,8 @@ export async function POST(request: Request) {
 
   if (!supabaseUrl || !supabaseAnonKey) {
     return NextResponse.json(
-      { error: "Service unavailable." },
-      { status: 503 }
+      { error: "Supabase ayarlı değil." },
+      { status: 503 },
     );
   }
 
@@ -194,10 +190,7 @@ export async function POST(request: Request) {
     cookieOptions: {
       path: "/",
       sameSite: "lax",
-      // Oturum çerezi JS tarafından okunamaz olmalı: sayfadaki bir
-      // script çalışsa bile refresh token'ı document.cookie ile alamaz.
-      // @supabase/ssr varsayılanı httpOnly:false idi ve bu projede
-      // override edilmediği için çerez düz metin okunabiliyordu.
+      // Sayfadaki bir script çalışsa bile refresh token'ı okuyamasın
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
     },
@@ -254,19 +247,26 @@ export async function POST(request: Request) {
     if (remaining <= 0) {
       return NextResponse.json(
         {
-          error: "Too many failed attempts. Access locked for 30 minutes.",
+          error: "Çok fazla hatalı deneme. Giriş 30 dakika kilitlendi.",
           locked: true,
           remainingSeconds: LOCKOUT_MS / 1000,
         },
-        { status: 429 }
+        { status: 429 },
       );
     }
 
-    // Kalan hakket bilgisi verilmiyor: brute-force calibrasyonunu
-    // kolaylastirir ve kullaniciya kazanc saglamaz.
+    // Captcha reddinde şifre hiç kontrol edilmez; "yanlış şifre" demek yanıltır.
+    if (authError.code === "captcha_failed") {
+      return NextResponse.json(
+        { error: "Robot doğrulaması geçersiz. Sayfayı yenileyip tekrar dene." },
+        { status: 400 },
+      );
+    }
+
+    // Kalan deneme hakkı bildirilmez: kaba kuvvet ayarını kolaylaştırır.
     return NextResponse.json(
-      { error: "Invalid credentials." },
-      { status: 401 }
+      { error: "E-posta veya şifre yanlış." },
+      { status: 401 },
     );
   }
 

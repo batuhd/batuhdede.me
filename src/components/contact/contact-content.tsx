@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Copy, Check, Mail } from "lucide-react";
 import { useLanguage } from "@/context/language-context";
 import { useSiteData } from "@/context/site-data-context";
-import { ContactForm } from "@/components/home/contact-form";
+import { ContactForm } from "@/components/contact/contact-form";
 import { isValidEmail } from "@/lib/utils";
 
 export function ContactContent() {
@@ -23,16 +23,11 @@ export function ContactContent() {
   };
 
   return (
-    <div className="w-full max-w-[45rem] px-4 pb-24 sm:px-5 lg:px-0">
-      <h1 className="text-4xl font-light tracking-tight text-foreground sm:text-5xl">
-        {t("home.contact")}
-      </h1>
+    <div className="px-4">
+      <h1 className="sr-only">{t("nav.contact")}</h1>
 
       {contactEmails.length > 0 && (
-        <div className="mt-8 space-y-3 border-b border-border pb-6">
-          <p className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
-            {t("about.email")}
-          </p>
+        <div className="space-y-3">
           {contactEmails.map((ce) => (
             <div key={ce.email} className="flex items-center gap-2.5">
               <a
@@ -56,7 +51,9 @@ export function ContactContent() {
                 onClick={() => handleCopyEmail(ce.email)}
                 className="shrink-0 p-1.5 text-muted-foreground transition-colors duration-150 hover:text-foreground"
                 aria-label={
-                  copiedEmail === ce.email ? "Copied" : `Copy ${ce.email}`
+                  copiedEmail === ce.email
+                    ? t("common.copied")
+                    : `${t("common.copy")}: ${ce.email}`
                 }
               >
                 {copiedEmail === ce.email ? (

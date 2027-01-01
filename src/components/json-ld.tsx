@@ -1,6 +1,19 @@
-export type JsonLdData = Record<string, unknown> | Record<string, unknown>[];
+import { siteConfig } from "@/config/site";
+import { sanitizeUrl } from "@/lib/utils";
 
-export function JsonLd({ data }: { data: JsonLdData }) {
+/** Schema.org alanları için: yerel yolları tam adrese çevirir. */
+const absolute = (url: string | null | undefined) => {
+  const safe = sanitizeUrl(url);
+  return safe ? new URL(safe, siteConfig.url).href : undefined;
+};
+
+const author = {
+  "@type": "Person",
+  name: siteConfig.name,
+  url: siteConfig.url,
+};
+
+export function JsonLd({ data }: { data: object[] | object }) {
   return (
     <script
       type="application/ld+json"
@@ -11,175 +24,82 @@ export function JsonLd({ data }: { data: JsonLdData }) {
   );
 }
 
-export function personJsonLd({
-  name,
-  jobTitle,
-  url,
-  sameAs,
-  image,
-  description,
-}: {
+export function personJsonLd(person: {
   name: string;
   jobTitle: string;
-  url: string;
   sameAs: string[];
-  image: string;
-  description: string;
 }) {
   return {
     "@context": "https://schema.org",
     "@type": "Person",
-    name,
-    jobTitle,
-    url,
-    sameAs: sameAs.filter(Boolean),
-    image,
-    description,
+    ...person,
+    url: siteConfig.url,
+    image: absolute("/media/yuvarlaklogobeyaz.png"),
+    description: siteConfig.description,
   };
 }
 
-export function articleJsonLd({
-  title,
-  description,
-  url,
-  author,
-  image,
-  datePublished,
-  dateModified,
-}: {
+export function websiteJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: siteConfig.name,
+    url: siteConfig.url,
+  };
+}
+
+export function articleJsonLd(post: {
   title: string;
   description: string;
-  url: string;
-  author: string;
-  image?: string;
+  path: string;
+  image: string | null;
   datePublished?: string;
-  dateModified?: string;
 }) {
   return {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
-    headline: title,
-    description,
-    url,
-    author: {
-      "@type": "Person",
-      name: author,
-      url,
-    },
-    image: image ? [image] : undefined,
-    datePublished,
-    dateModified: dateModified || datePublished,
-    publisher: {
-      "@type": "Person",
-      name: author,
-      url,
-    },
-    mainEntityOfPage: {
-      "@type": "WebPage",
-      "@id": url,
-    },
+    headline: post.title,
+    description: post.description,
+    url: absolute(post.path),
+    mainEntityOfPage: absolute(post.path),
+    image: absolute(post.image),
+    datePublished: post.datePublished,
+    author,
+    publisher: author,
   };
 }
 
-export function softwareApplicationJsonLd({
-  name,
-  description,
-  url,
-  author,
-  image,
-  applicationCategory = "DeveloperApplication",
-}: {
+export function softwareApplicationJsonLd(app: {
   name: string;
   description: string;
   url: string;
-  author: string;
-  image?: string;
-  applicationCategory?: string;
+  image: string | null;
 }) {
   return {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    name,
-    description,
-    url,
-    author: {
-      "@type": "Person",
-      name: author,
-    },
-    image: image ? [image] : undefined,
-    applicationCategory,
+    name: app.name,
+    description: app.description,
+    url: absolute(app.url),
+    image: absolute(app.image),
+    author,
+    applicationCategory: "DeveloperApplication",
     operatingSystem: "Any",
   };
 }
 
-export function educationalCredentialJsonLd({
-  name,
-  description,
-  url,
-  image,
-  organization,
-  credentialId,
-}: {
-  name: string;
-  description: string;
-  url: string;
-  image?: string;
-  organization?: string;
-  credentialId?: string;
-}) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "EducationalOccupationalCredential",
-    name,
-    description,
-    url,
-    image: image ? [image] : undefined,
-    recognizedBy: organization
-      ? {
-          "@type": "Organization",
-          name: organization,
-        }
-      : undefined,
-    credentialId,
-  };
-}
-
-export function websiteJsonLd({
-  name,
-  url,
-  searchUrl,
-}: {
-  name: string;
-  url: string;
-  searchUrl: string;
-}) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    name,
-    url,
-    potentialAction: {
-      "@type": "SearchAction",
-      target: {
-        "@type": "EntryPoint",
-        urlTemplate: searchUrl,
-      },
-      "query-input": "required name=search_term_string",
-    },
-  };
-}
-
-export function breadcrumbJsonLd(
-  items: { name: string; url: string }[],
-) {
+/** Ana sayfa ilk adım olarak kendiliğinden eklenir. */
+export function breadcrumbJsonLd(items: { name: string; path: string }[]) {
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
-    itemListElement: items.map((item, index) => ({
-      "@type": "ListItem",
-      position: index + 1,
-      name: item.name,
-      item: item.url,
-    })),
+    itemListElement: [{ name: "Home", path: "/" }, ...items].map(
+      ({ name, path }, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name,
+        item: absolute(path),
+      }),
+    ),
   };
 }

@@ -3,85 +3,53 @@
 import {
   createContext,
   useContext,
-  useState,
   useEffect,
-  ReactNode,
+  useState,
+  type ReactNode,
 } from "react";
 import { translations, type Locale } from "@/config/translations";
 
-const SUPPORTED_LOCALES: Locale[] = ["tr", "en", "de", "es"];
-
-function detectBrowserLocale(): Locale {
-  if (typeof navigator === "undefined") return "tr";
-  const browserLang = navigator.language.toLowerCase();
-  const exact = SUPPORTED_LOCALES.find((l) => browserLang === l);
-  if (exact) return exact;
-  const prefix = browserLang.split("-")[0];
-  return SUPPORTED_LOCALES.find((l) => l === prefix) || "tr";
-}
-
-interface LanguageContextType {
+interface LanguageContextValue {
   locale: Locale;
   setLocale: (locale: Locale) => void;
-  t: (key: string, params?: Record<string, string | number>) => string;
-  getLocalized: (
-    item: unknown,
-    field: string,
-    fallback?: string
-  ) => string;
+  /** Sabit arayüz metni; çevirisi yoksa İngilizcesi. */
+  t: (key: string) => string;
+  /** Veritabanı alanı: `alan_dil` boşsa temel (EN) sütun. */
+  getLocalized: (item: unknown, field: string, fallback?: string) => string;
 }
 
-const LanguageContext = createContext<LanguageContextType | undefined>(
-  undefined
-);
+const LanguageContext = createContext<LanguageContextValue | null>(null);
+
+const isLocale = (value: string | null): value is Locale =>
+  value !== null && value in translations;
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>("tr");
 
+  // Sunucu Türkçe üretir; kayıtlı seçim ya da tarayıcı dili burada uygulanır.
   useEffect(() => {
-    const saved = localStorage.getItem("locale") as Locale | null;
-    if (saved && translations[saved]) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setLocaleState(saved);
-    } else {
-      const detected = detectBrowserLocale();
-      setLocaleState(detected);
-    }
+    const saved = localStorage.getItem("locale");
+    const browser = navigator.language.slice(0, 2).toLowerCase();
+    const initial = [saved, browser].find(isLocale);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (initial) setLocaleState(initial);
   }, []);
 
-  const setLocale = (newLocale: Locale) => {
-    setLocaleState(newLocale);
-    localStorage.setItem("locale", newLocale);
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
+
+  const setLocale = (next: Locale) => {
+    setLocaleState(next);
+    localStorage.setItem("locale", next);
   };
 
-  const t = (key: string, params?: Record<string, string | number>) => {
-    let text = translations[locale]?.[key] || translations.en[key] || key;
-    if (params) {
-      Object.entries(params).forEach(([k, v]) => {
-        text = text.replace(`{${k}}`, String(v));
-      });
-    }
-    return text;
-  };
+  const t = (key: string) =>
+    translations[locale][key] || translations.en[key] || key;
 
-  /**
-   * Get a localized field from a Supabase item.
-   * Tries `field_locale` first, falls back to `field`.
-   * Example: getLocalized(project, "title") → project.title_tr || project.title
-   */
   const getLocalized = (item: unknown, field: string, fallback = "") => {
-    if (!item || typeof item !== "object") return fallback;
-
-    const record = item as Record<string, unknown>;
-    if (locale !== "en") {
-      const localizedKey = `${field}_${locale}`;
-      const localizedValue = record[localizedKey];
-      if (localizedValue !== undefined && localizedValue !== null && String(localizedValue).trim()) {
-        return String(localizedValue);
-      }
-    }
-    const value = record[field];
-    return value !== undefined && value !== null ? String(value) : fallback;
+    const record = (item ?? {}) as Record<string, unknown>;
+    return String(record[`${field}_${locale}`] || record[field] || fallback);
   };
 
   return (

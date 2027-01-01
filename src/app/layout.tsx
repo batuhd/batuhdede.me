@@ -3,17 +3,16 @@ import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
-import { ThemeProvider } from "@/components/theme-provider";
 import { LanguageProvider } from "@/context/language-context";
 import { SiteDataProvider } from "@/context/site-data-context";
-import { ReactQueryProvider } from "@/components/react-query-provider";
 import { MaintenanceGuard } from "@/components/maintenance-guard";
 import { SiteChrome } from "@/components/site-chrome";
-import { Intro } from "@/components/home/intro";
-import { HtmlLangUpdater } from "@/components/html-lang-updater";
 import { siteConfig } from "@/config/site";
-import { fetchMaintenanceMode } from "@/lib/data";
+import { fetchMaintenanceMode, fetchSiteData } from "@/lib/data";
 import "./globals.css";
+
+// Tüm sayfalar için geçerli: en geç 60 sn'de bir yenilenir.
+export const revalidate = 60;
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -70,18 +69,14 @@ export const metadata: Metadata = {
   },
   alternates: {
     canonical: siteConfig.url,
-    languages: {
-      "x-default": siteConfig.url,
-    },
     types: {
       "application/rss+xml": `${siteConfig.url}/feed.xml`,
     },
   },
-  manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
     title: siteConfig.name,
-    statusBarStyle: "black-translucent",
+    statusBarStyle: "default",
   },
   other: {
     darkreader: "disable",
@@ -93,8 +88,10 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  // Bakım modu kararı sunucuda verilir; guard'a prop olarak geçer.
-  const isMaintenance = await fetchMaintenanceMode();
+  const [isMaintenance, siteData] = await Promise.all([
+    fetchMaintenanceMode(),
+    fetchSiteData(),
+  ]);
 
   return (
     <html
@@ -102,30 +99,16 @@ export default async function RootLayout({
       suppressHydrationWarning
       className={`${GeistSans.variable} ${GeistMono.variable}`}
     >
-      <body
-        className="min-h-screen bg-background antialiased"
-        suppressHydrationWarning
-      >
-        <Intro />
-        <ReactQueryProvider>
-          <ThemeProvider
-            attribute="class"
-            defaultTheme="light"
-            enableSystem={false}
-            disableTransitionOnChange
-          >
-            <LanguageProvider>
-              <HtmlLangUpdater />
-              <SiteDataProvider>
-                <SiteChrome>
-                  <MaintenanceGuard isMaintenance={isMaintenance}>
-                    {children}
-                  </MaintenanceGuard>
-                </SiteChrome>
-              </SiteDataProvider>
-            </LanguageProvider>
-          </ThemeProvider>
-        </ReactQueryProvider>
+      <body className="min-h-screen" suppressHydrationWarning>
+        <LanguageProvider>
+          <SiteDataProvider value={siteData}>
+            <SiteChrome>
+              <MaintenanceGuard isMaintenance={isMaintenance}>
+                {children}
+              </MaintenanceGuard>
+            </SiteChrome>
+          </SiteDataProvider>
+        </LanguageProvider>
         <Analytics />
         <SpeedInsights />
       </body>

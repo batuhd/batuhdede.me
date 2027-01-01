@@ -1,69 +1,39 @@
-import { NextResponse } from "next/server";
 import { siteConfig } from "@/config/site";
 import { fetchBlogData, fetchWorksData } from "@/lib/data";
 
 export const revalidate = 60;
 
 export async function GET() {
-  const baseUrl = siteConfig.url;
-
-  const [blogData, worksData] = await Promise.all([
+  const { url, name, description } = siteConfig;
+  const [{ blogs }, { projects }] = await Promise.all([
     fetchBlogData(),
     fetchWorksData(),
   ]);
 
-  const publishedBlogs = blogData.blogs.filter((blog) => blog.is_published);
+  const text = `# ${name}
 
-  const lines: string[] = [
-    `# ${siteConfig.name}`,
-    "",
-    `> ${siteConfig.description}`,
-    "",
-    "## Overview",
-    "",
-    `${siteConfig.name} is a full-stack, multilingual portfolio website and headless CMS built with Next.js 16, React 19, TypeScript, Tailwind CSS v4, Supabase, and Motion.`,
-    "",
-    "## Important Pages",
-    "",
-    `- ${baseUrl}/ - Homepage (About & Certifications)`,
-    `- ${baseUrl}/works - Portfolio works`,
-    `- ${baseUrl}/blog - Blog posts`,
-    `- ${baseUrl}/credits - Tech credits and security details`,
-    "",
-  ];
+> ${description}
 
-  if (publishedBlogs.length > 0) {
-    lines.push("## Recent Blog Posts", "");
-    publishedBlogs.slice(0, 10).forEach((blog) => {
-      const title = blog.title || "Untitled";
-      lines.push(`- ${baseUrl}/blog/${blog.slug} - ${title}`);
-    });
-    lines.push("");
-  }
+Personal website in Turkish, English, German and Spanish.
 
-  if (worksData.projects.length > 0) {
-    lines.push("## Portfolio Works", "");
-    worksData.projects.slice(0, 10).forEach((project) => {
-      const title = project.title || "Untitled Project";
-      lines.push(`- ${baseUrl}/works/${project.slug} - ${title}`);
-    });
-    lines.push("");
-  }
+## Pages
 
-  lines.push(
-    "## Content Management",
-    "",
-    "All content is managed through the built-in admin dashboard at /admin. The site supports 4 languages: English, Turkish, German, and Spanish.",
-    "",
-    "## Security",
-    "",
-    "The project uses Row Level Security (RLS) on Supabase, Cloudflare Turnstile bot protection, Next.js middleware auth guards, a Content-Security-Policy, and Strict-Transport-Security.",
-    "",
-  );
+- [Home](${url})
+- [Work](${url}/works)
+- [Blog](${url}/blog)
+- [Contact](${url}/contact)
+- [Credits](${url}/credits)
 
-  return new NextResponse(lines.join("\n"), {
-    headers: {
-      "Content-Type": "text/plain; charset=utf-8",
-    },
+## Work
+
+${projects.map((item) => `- [${item.title.trim()}](${url}/works/${item.slug})`).join("\n")}
+
+## Blog
+
+${blogs.map((post) => `- [${post.title.trim()}](${url}/blog/${post.slug})`).join("\n")}
+`;
+
+  return new Response(text, {
+    headers: { "Content-Type": "text/plain; charset=utf-8" },
   });
 }

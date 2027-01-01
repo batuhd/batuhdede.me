@@ -6,10 +6,10 @@ import { es } from "./locales/es";
 export type Locale = "tr" | "en" | "de" | "es";
 
 export const localeLabels: Record<Locale, string> = {
-  tr: "TR",
-  en: "EN",
-  de: "DE",
-  es: "ES",
+  tr: "Türkçe",
+  en: "English",
+  de: "Deutsch",
+  es: "Español",
 };
 
 export const translations: Record<Locale, Record<string, string>> = {

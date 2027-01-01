@@ -1,8 +1,5 @@
 import type { NextConfig } from "next";
 
-const supabaseProjectUrl =
-  process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() || "https://*.supabase.co";
-
 // 'unsafe-eval' is only required by Next.js dev tooling (HMR), never in
 // production builds, so it is stripped from the production CSP.
 const scriptSrc =
@@ -11,15 +8,19 @@ const scriptSrc =
     : "'self' 'unsafe-inline' 'unsafe-eval' https://va.vercel-scripts.com https://challenges.cloudflare.com";
 
 const nextConfig: NextConfig = {
-  // Framework surumunu disariya sizdirmasin
+  // Framework sürümünü dışarıya sızdırma
   poweredByHeader: false,
-  // ISR optimization
+  // Vercel Image Optimization kotası harcanmasın
   images: {
     unoptimized: true,
   },
-  experimental: {
-    // Optimize package imports for faster builds
-    optimizePackageImports: ["lucide-react", "@tanstack/react-query"],
+  // Kaldırılan sayfaların eski bağlantıları kırılmasın
+  async redirects() {
+    return ["/about", "/certifications/:path*"].map((source) => ({
+      source,
+      destination: "/",
+      permanent: false,
+    }));
   },
 
   async headers() {
@@ -47,20 +48,10 @@ const nextConfig: NextConfig = {
           },
           // Content Security Policy
           //
-          // NOT: `script-src` icinde 'unsafe-inline' ZORUNLU. Next.js'in
-          // App Router'i sayfa basina uretilen inline script'ler (RSC flight
-          // payload) yaziyor; bunlara nonce verilmeden 'unsafe-inline'
-          // kaldirilamaz. Nonce'lu CSP denendi ve CALISMIYOR: bu proje
-          // 78 sayfayi ISR ile prerender ediyor (x-nextjs-prerender: 1).
-          // Test sonucu:
-          //   1) CSP next.config.ts'te iken middleware nonce CSP'sini EZIYOR
-          //   2) CSP sadece middleware'de iken prerender sayfalara ULAŞMIYOR
-          //      (header response'a hic konmadan Next response'u yeniden uretiyor)
-          // Nonce kullanmak icin tum route'larin dynamic'e cevrilmesi gerekir
-          // (statik prerender + istek-basina nonce matematiksel olarak
-          // birlikte calismaz). Bu, ISR'i ve SEO/performansi yavaslatir.
-          // Gercek XSS sink'i bulunmadigi icin denge: mevcut CSP + guclu
-          // uygulama katmani sanitizasyonu (bkz. sanitizeUrl, rehype-sanitize).
+          // 'unsafe-inline' zorunlu: Next.js her sayfaya inline RSC script'i yazar
+          // ve sayfalar statik üretildiği için istek başına nonce verilemez
+          // (denendi: middleware'de üretilen nonce prerender HTML'e ulaşmıyor).
+          // XSS'e karşı asıl koruma sanitizeUrl ve rehype-sanitize'dır.
           {
             key: "Content-Security-Policy",
             value: [
@@ -69,33 +60,18 @@ const nextConfig: NextConfig = {
               "style-src 'self' 'unsafe-inline'",
               "img-src 'self' data: https: blob:",
               "font-src 'self' data:",
-              `connect-src 'self' ${supabaseProjectUrl} https://api.github.com https://formspree.io https://va.vercel-scripts.com https://challenges.cloudflare.com`,
+              "connect-src 'self' https://formspree.io https://va.vercel-scripts.com https://challenges.cloudflare.com",
               "frame-src 'self' https://challenges.cloudflare.com",
               "frame-ancestors 'none'",
               "object-src 'none'",
               "base-uri 'self'",
               "form-action 'self' https://formspree.io",
-              // Tum alt kaynaklar HTTPS'e zorlanir
+              // Tüm alt kaynaklar HTTPS'e zorlanır
               "upgrade-insecure-requests",
             ].join("; "),
           },
         ],
       },
-      // Cache static assets (production only — dev chunk filenames are NOT
-      // hashed, so caching them makes browsers keep stale JS indefinitely)
-      ...(process.env.NODE_ENV === "production"
-        ? [
-            {
-              source: "/_next/static/(.*)",
-              headers: [
-                {
-                  key: "Cache-Control",
-                  value: "public, max-age=31536000, immutable",
-                },
-              ],
-            },
-          ]
-        : []),
       // Cache images
       {
         source: "/media/(.*)",

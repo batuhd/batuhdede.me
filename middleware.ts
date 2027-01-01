@@ -1,9 +1,8 @@
-import { createServerClient, type CookieOptions } from "@supabase/ssr";
+import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-// Next.js 16.3.0: root proxy.ts Turbopack'te tanınmıyor (GH #93328).
-// Kullanıcının onayladığı "mevcut auth akışını koru" gereği root
-// middleware.ts (deprecated ama desteklenen) konvansiyonu kullanılır.
+// Next 16 "proxy.ts" adını öneriyor ama root proxy.ts bu sürümde Turbopack'te
+// tanınmıyor (vercel/next.js#93328); bu yüzden middleware.ts kullanılıyor.
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -29,31 +28,19 @@ export async function middleware(request: NextRequest) {
 
   const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
     cookies: {
-      get(name: string) {
-        return request.cookies.get(name)?.value;
-      },
-      set(name: string, value: string, options: CookieOptions) {
-        request.cookies.set({ name, value, ...options });
-        response = NextResponse.next({
-          request: { headers: request.headers },
-        });
-        response.cookies.set({ name, value, ...options });
-      },
-      remove(name: string, options: CookieOptions) {
-        request.cookies.set({ name, value: "", ...options });
-        response = NextResponse.next({
-          request: { headers: request.headers },
-        });
-        response.cookies.set({ name, value: "", ...options });
+      getAll: () => request.cookies.getAll(),
+      setAll(items) {
+        items.forEach(({ name, value }) => request.cookies.set(name, value));
+        response = NextResponse.next({ request: { headers: request.headers } });
+        items.forEach(({ name, value, options }) =>
+          response.cookies.set(name, value, options),
+        );
       },
     },
     cookieOptions: {
       path: "/",
       sameSite: "lax",
-      // Oturum çerezi JS tarafından okunamaz olmalı: sayfadaki bir
-      // script çalışsa bile refresh token'ı document.cookie ile alamaz.
-      // @supabase/ssr varsayılanı httpOnly:false idi ve bu projede
-      // override edilmediği için çerez düz metin okunabiliyordu.
+      // Sayfadaki bir script çalışsa bile refresh token'ı okuyamasın
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
     },

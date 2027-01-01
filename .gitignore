@@ -31,13 +31,8 @@ yarn-error.log*
 .pnpm-debug.log*
 
 # Env files
-.env
-.env.development
-.env.production
-.env*.local
-.env.development.local
-.env.test.local
-.env.production.local
+.env*
+!.env.example
 
 # Vercel
 .vercel
@@ -70,16 +65,16 @@ desktop.ini
 # todo list
 /todo
 
-#Agents & MCPs
+# Agents & MCPs
 .opencode/
-opencode.json
 .playwright-mcp/
 dev.log
 .agents/
+.claude/skills/
 skills-lock.json
 lint-report.json
 
-#kişisel
+# Kişisel
 /csv
 database.db*
 NUL

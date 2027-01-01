@@ -33,14 +33,5 @@ export async function POST() {
     await supabase.auth.signOut();
   }
 
-  // Clear legacy admin_session cookie (backward compatibility)
-  response.cookies.set("admin_session", "", {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-    maxAge: 0,
-  });
-
   return response;
 }

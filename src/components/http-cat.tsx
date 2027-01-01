@@ -8,6 +8,7 @@ interface HttpCatProps {
 
 export function HttpCat({ status, title, className }: HttpCatProps) {
   return (
+    // eslint-disable-next-line @next/next/no-img-element
     <img
       src={`https://http.cat/${status}.jpg`}
       alt={title ? `HTTP ${status} — ${title}` : `HTTP ${status}`}

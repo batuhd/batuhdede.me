@@ -14,6 +14,7 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Agent skill templates are not project source:
     ".agents/**",
+    ".claude/**",
   ]),
 ]);
 
